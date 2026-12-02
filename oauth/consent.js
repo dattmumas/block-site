@@ -90,8 +90,11 @@ function destination(uri) {
     // Plain http shows its scheme: the approval would travel unencrypted.
     return { label: url.protocol === "http:" ? `http://${url.hostname}` : url.hostname, local: false };
   }
-  // An app's own link (cursor://, vscode://): its scheme and host name it.
-  return { label: url.host ? `${url.protocol}//${url.host}` : url.protocol.replace(/:$/, ""), local: false };
+  // An app's own link (cursor://, vscode://): its scheme and host name it. A browser from before
+  // the 2024 change to URL (Chrome before 130) reads no host from such a link and leaves it at
+  // the start of the path.
+  const host = url.host || (url.pathname.startsWith("//") ? url.pathname.slice(2).split("/")[0].split("@").pop() : "");
+  return { label: host ? `${url.protocol}//${host}` : url.protocol.replace(/:$/, ""), local: false };
 }
 
 async function signedIn(newSession) {
